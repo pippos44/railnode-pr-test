@@ -1,0 +1,14 @@
+{
+  "name": "invoice-totals",
+  "version": "0.1.0",
+  "description": "Small helpers for invoice line totals, discounts and tax.",
+  "type": "module",
+  "main": "src/totals.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
