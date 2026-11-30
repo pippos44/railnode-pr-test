@@ -36,3 +36,42 @@ export function formatCurrency(amount, currency) {
   const sign = amount < 0 && cents !== 0 ? "-" : "";
   return `${currency} ${sign}${(cents / 100).toFixed(2)}`;
 }
+
+export function summary(lines, discountPercent, taxPercent, currency = "EUR") {
+  if (!Array.isArray(lines)) {
+    throw new TypeError("Lines must be an array");
+  }
+  requirePercentage("Discount percentage", discountPercent);
+  requirePercentage("Tax percentage", taxPercent);
+  lines.forEach((line, index) => {
+    requireLineNumber(`Line ${index} quantity`, line?.quantity);
+    requireLineNumber(`Line ${index} unitPrice`, line?.unitPrice);
+  });
+
+  const rawSubtotal = lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
+  const rawDiscount = (rawSubtotal * discountPercent) / 100;
+  const rawTax = ((rawSubtotal - rawDiscount) * taxPercent) / 100;
+  const rawTotal = rawSubtotal - rawDiscount + rawTax;
+
+  return {
+    subtotal: formatCurrency(rawSubtotal, currency),
+    discount: formatCurrency(rawDiscount, currency),
+    tax: formatCurrency(rawTax, currency),
+    total: formatCurrency(rawTotal, currency),
+  };
+}
+
+function requirePercentage(label, value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new TypeError(`${label} must be a finite number, got ${value}`);
+  }
+  if (value < 0) {
+    throw new RangeError(`${label} must not be negative, got ${value}`);
+  }
+}
+
+function requireLineNumber(label, value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new TypeError(`${label} must be a finite number, got ${value}`);
+  }
+}
