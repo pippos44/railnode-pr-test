@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addTax, applyDiscount, lineTotal, subtotal } from "../src/totals.js";
+import { addTax, applyDiscount, formatCurrency, lineTotal, subtotal } from "../src/totals.js";
 
 test("line total multiplies quantity by unit price", () => {
   assert.equal(lineTotal({ quantity: 3, unitPrice: 2.5 }), 7.5);
@@ -16,4 +16,39 @@ test("subtotal sums all lines", () => {
 
 test("discount and tax round to cents", () => {
   assert.equal(addTax(applyDiscount(100, 10), 20), 108);
+});
+
+test("formatCurrency prefixes the currency code and shows 2 decimals", () => {
+  assert.equal(formatCurrency(12.5, "EUR"), "EUR 12.50");
+});
+
+test("formatCurrency pads whole numbers and zero to 2 decimals", () => {
+  assert.equal(formatCurrency(3, "EUR"), "EUR 3.00");
+  assert.equal(formatCurrency(0, "EUR"), "EUR 0.00");
+});
+
+test("formatCurrency rounds half-up despite floating point representation", () => {
+  assert.equal(formatCurrency(1.005, "EUR"), "EUR 1.01");
+  assert.equal(formatCurrency(2.675, "EUR"), "EUR 2.68");
+  assert.equal(formatCurrency(1.004, "EUR"), "EUR 1.00");
+});
+
+test("formatCurrency keeps the sign on negative amounts", () => {
+  assert.equal(formatCurrency(-5, "EUR"), "EUR -5.00");
+});
+
+test("formatCurrency does not show a negative zero", () => {
+  assert.equal(formatCurrency(-0.001, "EUR"), "EUR 0.00");
+});
+
+test("formatCurrency rejects non-finite amounts", () => {
+  for (const amount of [NaN, Infinity, -Infinity, "12", undefined]) {
+    assert.throws(() => formatCurrency(amount, "EUR"), { name: "TypeError", message: /finite number/ });
+  }
+});
+
+test("formatCurrency rejects a missing or empty currency code", () => {
+  for (const currency of [undefined, null, "", "   "]) {
+    assert.throws(() => formatCurrency(1, currency), { name: "TypeError", message: /Currency code/ });
+  }
 });

@@ -23,3 +23,16 @@ export function addTax(amount, ratePercent) {
 function round(value) {
   return Math.round(value * 100) / 100;
 }
+
+export function formatCurrency(amount, currency) {
+  if (typeof amount !== "number" || !Number.isFinite(amount)) {
+    throw new TypeError(`Amount must be a finite number, got ${amount}`);
+  }
+  if (typeof currency !== "string" || currency.trim() === "") {
+    throw new TypeError("Currency code must be a non-empty string");
+  }
+  // toPrecision strips binary noise so 1.005 rounds half-up to 1.01, not down to 1.00
+  const cents = Math.round(Number((Math.abs(amount) * 100).toPrecision(15)));
+  const sign = amount < 0 && cents !== 0 ? "-" : "";
+  return `${currency} ${sign}${(cents / 100).toFixed(2)}`;
+}
